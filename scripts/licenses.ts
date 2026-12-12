@@ -28,17 +28,27 @@ export async function javascriptNotices(inputs: string[]) {
           .sort();
         if (
           !files.length &&
-          pkg.name === "react-devtools-core" &&
-          pkg.repository?.url === "https://github.com/facebook/react.git" &&
-          pkg.license === "MIT"
+          pkg.name === "@xterm/headless" &&
+          pkg.license === "MIT" &&
+          pkg.commit &&
+          pkg.repository === "https://github.com/xtermjs/xterm.js"
         ) {
-          // This package omits its repository-root LICENSE. React ships that
-          // same repository-wide license with the complete Meta copyright.
-          const reactDirectory = dirname(
-            fileURLToPath(import.meta.resolve("react")),
+          // The headless package omits LICENSE. Only use the repository license
+          // shipped in the browser build from the exact same upstream commit.
+          const sibling = dirname(
+            fileURLToPath(import.meta.resolve("@xterm/xterm/package.json")),
           );
+          const browser = JSON.parse(
+            await readFile(join(sibling, "package.json"), "utf8"),
+          );
+          if (
+            browser.commit !== pkg.commit ||
+            browser.repository !== pkg.repository ||
+            browser.license !== pkg.license
+          )
+            throw Error("Mismatched xterm.js license source");
           sections.push(
-            `## ${key}\n\nReact repository LICENSE (https://github.com/facebook/react/blob/main/LICENSE):\n\n${await readFile(join(reactDirectory, "LICENSE"), "utf8")}\n`,
+            `## ${key}\n\nxterm.js ${pkg.commit}\n\n${await readFile(join(sibling, "LICENSE"), "utf8")}\n`,
           );
         } else {
           if (!files.length) throw new Error(`Missing runtime license: ${key}`);

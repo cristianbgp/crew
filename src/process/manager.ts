@@ -5,6 +5,8 @@ import { internalCommand } from "../runtime/launch";
 import type { ServiceDefinition } from "../config/types";
 import type { OutputEvent, ServiceSnapshot } from "./types";
 
+import { OutputHistory } from "./history";
+
 interface Session {
   definition: ServiceDefinition;
   snapshot: ServiceSnapshot;
@@ -12,7 +14,7 @@ interface Session {
   group?: number;
   commandDone?: Promise<void>;
   finishCommand?: () => void;
-  history: Uint8Array;
+  history: OutputHistory;
   readyOutput?: string;
   readyDecoder?: TextDecoder;
   pending?: Promise<void>;
@@ -69,17 +71,7 @@ export function createProcessManager(
       s.readyOutput = (
         (s.readyOutput ?? "") + s.readyDecoder!.decode(bytes, { stream: true })
       ).slice(-1048576);
-    // Native emulator consumes output synchronously; only pre-mount/reconnect history is buffered.
-    const keep = 1_048_576;
-    const old = s.history;
-    const result = new Uint8Array(Math.min(keep, old.length + bytes.length));
-    if (bytes.length >= keep) result.set(bytes.subarray(bytes.length - keep));
-    else {
-      const n = Math.min(old.length, keep - bytes.length);
-      result.set(old.subarray(old.length - n));
-      result.set(bytes, n);
-    }
-    s.history = result;
+    s.history.append(bytes);
     for (const listener of outputListeners)
       listener({
         id: s.definition.id,
@@ -111,7 +103,7 @@ export function createProcessManager(
             pid: null,
             generation: 0,
           },
-          history: new Uint8Array(),
+          history: new OutputHistory(),
           intent: 0,
           cols: 80,
           rows: 24,
@@ -473,8 +465,11 @@ export function createProcessManager(
       if (!s.process?.terminal?.closed)
         s.process?.terminal?.resize(s.cols, s.rows);
     },
+    historyLength(id: string) {
+      return get(id).history.length;
+    },
     history(id: string) {
-      return get(id).history;
+      return get(id).history.snapshot();
     },
     isShuttingDown() {
       return shuttingDown;

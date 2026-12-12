@@ -2,7 +2,7 @@
 
 ## Supported evidence
 
-The 0.2.2 candidate uses Bun 1.4.0 for builds and source development, and Node 22+ for the npm launcher. Direct executables embed their runtime. OpenTUI provides the embedded terminal; `@xterm/headless` independently observes it in development tests.
+The 0.3.0 candidate uses Bun 1.4.0 for builds and source development, and Node 22+ for the npm launcher. Direct executables embed their runtime. TUI SDK renders the interface. Each service runs in a PTY with its own `@xterm/headless` emulator. The CLI tests use a separate xterm instance to read the resulting terminal output.
 
 Routine CI runs one Ubuntu 24.04 job for source checks and terminal smoke. The manually requested full-release matrix adds macOS 15 ARM64, macOS 15 Intel, Ubuntu 24.04 ARM64 and Ubuntu 24.04 x64. Release acceptance requires all four native jobs and the checks job to pass for one commit. The platform JSON records the source commit, workflow run ID and checksums; a local build alone establishes only local evidence.
 
@@ -23,7 +23,7 @@ This runs Oxlint, Oxfmt, TypeScript, and behavior tests for:
 - Sidebar navigation, small-window layouts, editable forms, clipboard routing, command search, searchable shortcuts, and focus restoration.
 - CLI arguments, help/version, noninteractive invocation, state preferences, diagnostics, and private log exports.
 
-Tests use temporary workspaces and real child processes. Some need permission to open loopback listening sockets. The clipboard integration test restores the previous clipboard contents.
+Tests use temporary workspaces and real child processes. Some need permission to open loopback listening sockets. Clipboard tests capture OSC 52 requests and substitute a local writer to avoid modifying your clipboard.
 
 ## Real CLI in a PTY
 
@@ -31,7 +31,7 @@ Tests use temporary workspaces and real child processes. Some need permission to
 bun run test:terminal
 ```
 
-This launches the actual CLI inside a kernel PTY and observes it with an independent terminal emulator. It exercises startup, interactive input, mouse actions, editing/cancellation, output around 1 MiB/s for ten seconds, resize, F2 switching, F4 logs, command search, F1 shortcut filtering, native appearance notifications, and Ctrl+Q. It checks exit status, title restoration sequences, state persistence, and child termination.
+This launches the actual CLI inside a kernel PTY and observes it with a separate terminal emulator. It exercises startup, interactive input, mouse actions, editing/cancellation, output around 1 MiB/s for ten seconds, resize, F2 switching, F4 logs, command search, F1 shortcut filtering, native appearance notifications, and Ctrl+Q. It checks exit status, title restoration sequences, state persistence, and child termination.
 
 The smoke test includes 40×12 and 65×15 layouts. Generated evidence is written under ignored `work/`; it is not shipped in the package.
 
@@ -42,7 +42,9 @@ bun run test:soak
 SOAK_SECONDS=7200 SOAK_SERVICES=12 bun run test:soak
 ```
 
-The default run lasts 60 seconds with 12 real services and native terminal panes. It records parent-process RSS/heap, sampled event-loop delay, fresh input acknowledgements, bounded replay, and cleanup in `work/soak-verification.json`. The second command requests two hours; it is not a claim that such a run has already passed.
+The default run lasts 60 seconds with 12 real services and the TUI SDK renderer. It records parent-process RSS/heap, sampled event-loop delay, fresh input acknowledgements, bounded replay, and cleanup in `work/soak-verification.json`. The second command requests two hours; it is not a claim that such a run has already passed.
+
+For a separate one-minute history rollover test, run `bun run test:rollover`. Three services emit a total of 180,000 lines. The test holds a paused result until the history rolls over, refreshes the snapshot, switches to a hidden service and checks interactive input.
 
 Measurements do not include all child-process memory or establish a long-term memory bound. Deliberately detached processes and an uncatchable termination of crew itself remain outside normal cleanup guarantees.
 

@@ -1,13 +1,16 @@
 # crew terminal integration
 
-crew uses OpenTUI 0.6.6's `EmbeddedTerminalRenderable` and Bun 1.4.0's PTY support. The native component already handles emulation, screen buffers, keyboard encoding, paste, scrollback, selection and mouse input. It does not need a separate xterm renderer. `@xterm/headless` is only a development dependency for the outer terminal in end-to-end tests.
+Each configured service owns a Bun PTY. Its xterm.js headless terminal interprets output, tracks cursor state and retains up to 10,000 scrollback lines while the service is hidden. The selected pane paints the visible cells into TUI SDK. The process manager keeps a separate, bounded 1 MiB circular history for search and export. Search decodes the last 5,000 plain-text lines per service.
 
-The optional `bun run --no-env-file preview` development tool uses `@xterm/xterm` as the **outer** browser terminal around the real CLI PTY. It does not replace the embedded terminal for any service. See [Browser terminal preview](../CONTRIBUTING.md#browser-terminal-preview). `tests/preview.test.ts` covers the local WebSocket boundary, real CLI input/output, resize, exit reporting and process cleanup on disconnect and server shutdown.
+crew uses the SDK’s cell renderer and key decoder directly. The host handles raw input, resize, native appearance reports, terminal restoration and signals. This lets the process manager retain its five-second shutdown window. Keep the SDK version pinned and rerun the terminal checks when changing these experimental APIs.
 
-The service output is parsed synchronously by the native component. Only its selected panel is visible; hidden panels retain their screens. Rendering is limited to 30 fps, scrollback to 10,000 lines and pre-attachment replay to 1 MiB per process. There is no unbounded JavaScript parser queue.
+The optional [browser preview](../CONTRIBUTING.md#browser-terminal-preview) uses a browser xterm instance as the outer terminal around the actual CLI. The preview tests cover loopback access, WebSocket input and output, resizing, normal exit and cleanup on disconnect.
 
-Automated integration tests exercise actual kernel PTYs, not mocked output streams. `tests/terminal-smoke.ts` starts the real CLI inside an outer PTY, renders it through an independent terminal emulator, sends mouse sequences and keystrokes, then verifies screens and child termination.
+## Checks
 
-The demo was additionally run with two actual HTTP servers bound to loopback ports, with interactive input, service switching, editor cancellation, resize and graceful exit. Running network fixtures in a restricted sandbox requires permission for local listening sockets.
+- `bun run check` runs the source suite, including the TUI SDK views, real PTYs, OSC 52 capture, configuration recovery and raw keyboard and mouse protocol checks.
+- `bun run test:terminal` drives the CLI in a kernel PTY with a separate xterm observer. It checks interactive input under load, dialogs, appearance, small layouts, service cleanup and terminal restoration.
+- `bun run test:soak` measures 12 streaming services for a minute by default. `bun run test:rollover` keeps a result paused while live output replaces the entire retained history.
+- The [release checks](verification.md) test a standalone executable and install the staged npm packages in isolated directories.
 
-These checks validate behavior on this macOS host. They do not establish compatibility with every terminal emulator, remote SSH environment, Windows or Linux.
+The automated clipboard checks leave the real clipboard alone. Test native copy and paste, forwarded shortcuts, remote sessions, alternate-screen programs and explicit URL opening in your target terminal. Cross-compilation alone cannot verify platform behavior.

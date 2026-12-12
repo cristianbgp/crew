@@ -148,7 +148,7 @@ setInterval(() => {}, 60000);
         expect(plain.order).toBeNull();
         for (const report of [first, second, plain])
           expect(report.exported).toBe("from-shell");
-        // Services can report before React commits keyboard handlers. Wait for
+        // Services can report before the workspace installs keyboard handlers. Wait for
         // the rendered quit control, rather than sending a key during startup.
         await waitFor(
           () =>

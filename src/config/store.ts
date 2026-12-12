@@ -56,6 +56,7 @@ export async function createConfig(
 export async function saveConfig(
   doc: ConfigDocument,
   mutation: ConfigMutation,
+  beforeCommit?: () => Promise<void>,
 ): Promise<ConfigDocument> {
   const path = doc.path;
   const releaseLock = await acquireConfigLock(path);
@@ -74,6 +75,9 @@ export async function saveConfig(
     } finally {
       await fd.close();
     }
+    // Stop a removed service only after validation and staging succeed.
+    // An external editor can still change the file while shutdown is pending.
+    await beforeCommit?.();
     if (hash(await readFile(path, "utf8")) !== doc.hash)
       throw new ConfigConflictError();
     await rename(temp, path);

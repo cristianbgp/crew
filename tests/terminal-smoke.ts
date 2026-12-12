@@ -51,6 +51,8 @@ const p = Bun.spawn(
       ...process.env,
       TERM: "xterm-256color",
       CREW_THEME: "auto",
+      COLORTERM: "truecolor",
+      NO_COLOR: undefined,
       XDG_STATE_HOME: join(dir, "state"),
     },
     terminal: {
@@ -273,7 +275,7 @@ try {
       const line = screen.buffer.active.getLine(y + screen.buffer.active.baseY);
       const x = line?.translateToString(true).indexOf("ANSWER:afterhelp") ?? -1;
       const cell = x >= 0 ? line?.getCell(x) : undefined;
-      // OpenTUI emits RGB on truecolor hosts, or the nearest ANSI-256 gray
+      // The renderer emits RGB on truecolor hosts, or the nearest ANSI-256 gray
       // when the outer terminal has not advertised truecolor capability.
       return cell?.isFgRGB()
         ? cell.getFgColor() === color

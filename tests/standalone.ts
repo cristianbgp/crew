@@ -161,7 +161,7 @@ try {
   let pid = Number(/Process: (\d+)/.exec(frame())?.[1]);
   if (!pid) throw new Error("Missing native shell PID");
   checks.push(
-    "native UI, embedded OpenTUI assets and self-hosted supervisor without Bun/Node on PATH",
+    "TUI SDK interface, embedded xterm and self-hosted supervisor without Bun/Node on PATH",
   );
   checks.push("launch-folder dotenv is not inherited by the service");
   child.terminal!.write("native-input\r");

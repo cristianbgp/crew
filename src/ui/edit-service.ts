@@ -9,8 +9,13 @@ export async function applyServiceChange(
   mutation: ConfigMutation,
   manager: ProcessManager,
 ): Promise<ConfigDocument> {
-  if (mutation.type === "remove") await manager.stop(mutation.serviceId);
-  const saved = await saveConfig(document, mutation);
+  const saved = await saveConfig(
+    document,
+    mutation,
+    mutation.type === "remove"
+      ? () => manager.stop(mutation.serviceId)
+      : undefined,
+  );
   manager.updateDefinitions(saved.config.services);
   return saved;
 }

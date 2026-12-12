@@ -5,7 +5,7 @@
 Run your frontend, API, workers, and other development services in one terminal workspace. Keep their output and interactive terminals together, whether they live in a monorepo or across several local repositories.
 
 <div align="center">
-  <img src="https://unpkg.com/@cristianbgp/crew@0.1.3/docs/images/screenshot.png" alt="crew terminal workspace" />
+  <img src="docs/images/screenshot.png" alt="crew terminal workspace" />
 </div>
 
 - **One command to start.** Run `crew` to launch configured services. No configuration? A setup form helps you create one.
@@ -15,24 +15,24 @@ Run your frontend, API, workers, and other development services in one terminal 
 
 ## Install and try
 
-Early preview. These instructions describe **0.2.2**, with self-contained executables for macOS and Linux (glibc), on ARM64 and x64. **0.1.x requires Bun**. The commands below require a published 0.2.2 release; a source checkout or CI artifact does not itself publish a package.
+Version **0.3.0** includes self-contained executables for macOS and Linux (glibc) on ARM64 and x64. The npm commands below require a published 0.3.0 release. To try the TUI SDK migration from this checkout, run `bun install --frozen-lockfile` and `bun run demo`.
 
-Install the preview globally, then try the bundled demo:
+Install crew globally and try the bundled demo.
 
 ```sh
-npm install -g @cristianbgp/crew@0.2.2
+npm install -g @cristianbgp/crew@0.3.0
 crew demo
 ```
 
 Or try it without a global install:
 
 ```sh
-npx --package @cristianbgp/crew@0.2.2 crew demo
+npx --package @cristianbgp/crew@0.3.0 crew demo
 ```
 
 The npm launcher needs **Node.js 22 or later**. It selects a matching native executable; Bun and mprocs are not required. Bun can also install the same package. Keep optional dependencies enabled: they contain the executable.
 
-For a project dependency, run `npm install --save-dev @cristianbgp/crew@0.2.2` and add a script:
+For a project dependency, run `npm install --save-dev @cristianbgp/crew@0.3.0` and add a script:
 
 ```json
 { "scripts": { "dev:all": "crew" } }
@@ -104,8 +104,14 @@ For dependencies, readiness checks, environment setup, group actions, diagnostic
 | Switch service                              | F2                     |
 | Search captured output                      | Ctrl+F / F4            |
 | Move between terminal, sidebar, and toolbar | F6 / Shift+F6          |
+| Toggle fullscreen for the selected terminal | F7                     |
+| Search logs across all services             | F8                     |
 | Search all keyboard shortcuts               | F1                     |
 | Quit and stop services                      | Ctrl+Q                 |
+
+Press **F8** to find a request ID across services. Choose a service and press Enter to inspect the matching lines. **Ctrl+L** changes the context size. **Ctrl+Shift+C** copies the selected line and its context. Esc returns to the list.
+
+Drag the sidebar’s right edge to resize it. crew remembers the width for each workspace. **F7** switches between the workspace and a fullscreen terminal without restarting the service.
 
 Type directly into the selected service’s terminal. Tab and arrow keys stay with the service while its terminal has focus. Use F6 to reach crew’s controls. Some Mac keyboards require Fn for function keys.
 
@@ -119,11 +125,11 @@ crew is an early local-development tool. It has interactive terminals, startup d
 
 Commands in a workspace run with your user permissions and inherited environment. Review a shared `crew.toml` before launching it. Closing crew allows five seconds for graceful shutdown before forcing remaining owned processes to exit. Deliberately detached processes and forcibly killing crew itself can prevent normal cleanup.
 
-Version 0.2.2 provides standalone executables and an npm launcher requiring Node.js 22+. Earlier 0.1.x previews require Bun. Homebrew remains future work. See [Distribution](docs/distribution.md).
+Version 0.3.0 provides standalone executables and an npm launcher requiring Node.js 22+. Earlier 0.1.x previews require Bun. Homebrew remains future work. See [Distribution](docs/distribution.md).
 
 ## Contribute
 
-Built with TypeScript, Bun, OpenTUI, and React. See [Contributing](CONTRIBUTING.md) for setup and checks, and [Verification](docs/verification.md) for coverage and platform limits.
+Built with TypeScript, Bun, [TUI SDK](https://tui-sdk.dev/docs) and [xterm.js](https://xtermjs.org/). See [Contributing](CONTRIBUTING.md) for setup and checks, and [Verification](docs/verification.md) for coverage and platform limits.
 
 From a source checkout, `bun run --no-env-file preview` starts a local xterm.js development preview at the URL printed in your terminal. See [Browser terminal preview](CONTRIBUTING.md#browser-terminal-preview) for usage.
 

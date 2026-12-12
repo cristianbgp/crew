@@ -29,7 +29,7 @@ The default is the disposable demo, with an independent session for each tab. Cl
 
 With `--config`, service commands and configuration edits affect that real workspace. Avoid opening the same workspace in several tabs. The preview binds only to loopback and accepts token-authorized WebSockets from its own origin; it is local development tooling and should not be exposed through a public proxy.
 
-The preview uses a dark theme. Browser fonts, clipboard behavior and intercepted shortcuts can differ from native terminals. Keep the native terminal smoke tests as well as visual browser checks.
+The preview uses a dark theme. The toolbar includes F7 fullscreen and F8 cross-service search. Browser fonts, clipboard behavior and intercepted shortcuts can differ from native terminals. Keep the native terminal smoke tests as well as visual browser checks.
 
 ### Automated checks
 
@@ -45,6 +45,7 @@ For changes to process handling or output performance, also run:
 
 ```sh
 bun run test:soak
+bun run test:rollover
 # Optional longer run:
 SOAK_SECONDS=7200 SOAK_SERVICES=12 bun run test:soak
 ```
@@ -56,7 +57,7 @@ Report the duration actually tested; the default soak is 60 seconds. Routine Git
 - `src/process/`: service lifecycle, process groups, dependencies, readiness, and diagnostics.
 - `src/terminal/`: terminal stream handling and window title helpers.
 - `src/config/`: TOML parsing, validation, and conflict-aware editing.
-- `src/ui/`: OpenTUI/React interface and behavior regressions.
+- `src/ui/`: TUI SDK views, xterm.js panes, interaction handling and behavior tests.
 - `tests/`: integration tests, real CLI smoke test, and fixtures.
 - `examples/`: editable demo configuration.
 

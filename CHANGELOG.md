@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 — Unreleased
+
+### TUI SDK migration
+
+- Render the workspace with TUI SDK and maintain one xterm.js terminal per service. Existing `crew.toml` files and workspace preferences remain compatible.
+- Use **F7** for fullscreen, resize the sidebar with the mouse or keyboard, and reopen recent navigation actions in Commands.
+- Search across services with **F8**. Open a service to inspect each occurrence, adjust the surrounding lines with **Ctrl+L**, and use **Ctrl+Shift+C** to copy the excerpt.
+- Keep up to 1 MiB of output per service in a circular buffer and create snapshots on demand.
+- Validate removal before stopping a service. A failed stop leaves the configuration intact.
+- Keep the standalone Bun runtime and the existing npm launcher for macOS and glibc Linux on ARM64 and x64.
+
 ## 0.2.2 — 2026-11-07
 
 ### Log search

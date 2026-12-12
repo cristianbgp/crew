@@ -10,7 +10,6 @@ import {
 } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
 import manifest from "../package.json";
 import { platforms, hostPlatform } from "./platforms";
 
@@ -105,9 +104,6 @@ export async function stagePackages(
     await copyFile(binary, join(directory, "bin/crew"));
     await chmod(join(directory, "bin/crew"), 0o755);
     await copyFile(join(source, "LICENSE"), join(directory, "LICENSE"));
-    const nativeDirectory = dirname(
-      fileURLToPath(import.meta.resolve(`@opentui/core-${target.id}`)),
-    );
     const notices = join(directory, "licenses");
     await mkdir(notices);
     await copyFile(noticesPath, join(notices, "JS-THIRD-PARTY-NOTICES.md"));
@@ -115,12 +111,9 @@ export async function stagePackages(
       join(source, "licenses/BUN-LICENSE.md"),
       join(notices, "BUN-LICENSE.md"),
     );
-    for (const file of await readdir(nativeDirectory))
-      if (/^(LICENSE|AUTHORS|PATENTS)/.test(file))
-        await copyFile(join(nativeDirectory, file), join(notices, file));
     await writeFile(
       join(directory, "THIRD_PARTY_NOTICES.md"),
-      "crew includes the Bun runtime (MIT, https://github.com/oven-sh/bun/blob/main/LICENSE.md), OpenTUI (MIT, https://github.com/anomalyco/opentui), and native libraries whose licenses are included in licenses/.\n",
+      "crew includes the Bun runtime (MIT, https://github.com/oven-sh/bun/blob/main/LICENSE.md), TUI SDK (Apache-2.0), xterm.js (MIT), and other JavaScript dependencies. See licenses/ for the included notices.\n",
     );
     await writeFile(
       join(directory, "package.json"),

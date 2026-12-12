@@ -54,10 +54,13 @@ test("host-only staging produces a small root and versioned native package", asy
       join(directory, `output/${host.id}/licenses/JS-THIRD-PARTY-NOTICES.md`),
       "utf8",
     );
-    expect(notices).toContain("Meta Platforms");
+    expect(notices).toContain("The xterm.js authors");
+    expect(notices).toContain("Apache License");
     expect(notices).toContain("Yosuke Ota");
     expect(notices).toContain("Permission is hereby granted");
-    expect(notices).toContain("react-reconciler");
+    expect(notices).toContain("@xterm/headless@");
+    expect(notices).toContain("## tui@");
+    expect(notices).not.toMatch(/@opentui|react-reconciler/);
     expect(notices).toContain("toml-eslint-parser");
     await appendFile(join(directory, "binaries", host.id, "crew"), "tampered");
     await expect(

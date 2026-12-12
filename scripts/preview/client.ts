@@ -185,6 +185,8 @@ const keys: Record<string, string> = {
   help: "\x1bOP",
   switch: "\x1bOQ",
   logs: "\x1bOS",
+  fullscreen: "\x1b[18~",
+  search: "\x1b[19~",
   quit: "\x11",
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>(

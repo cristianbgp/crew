@@ -5,8 +5,6 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "lib": ["ESNext", "DOM"],
-    "jsx": "react-jsx",
-    "jsxImportSource": "@opentui/react",
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,

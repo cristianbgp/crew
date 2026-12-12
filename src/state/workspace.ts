@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 export interface WorkspaceState {
   selected: string | null;
   collapsed: string[];
+  sidebarWidth?: number;
 }
 export function stateDirectory() {
   return join(
@@ -28,6 +29,12 @@ export async function loadWorkspaceState(
       const s = value as Record<string, unknown>;
       return {
         selected: typeof s.selected === "string" ? s.selected : null,
+        ...(typeof s.sidebarWidth === "number" &&
+        Number.isInteger(s.sidebarWidth) &&
+        s.sidebarWidth >= 22 &&
+        s.sidebarWidth <= 48
+          ? { sidebarWidth: s.sidebarWidth }
+          : {}),
         collapsed: Array.isArray(s.collapsed)
           ? s.collapsed.filter((v): v is string => typeof v === "string")
           : [],

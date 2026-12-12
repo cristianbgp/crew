@@ -1,6 +1,6 @@
 {
   "name": "@cristianbgp/crew",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "description": "Your services, one workspace.",
   "bin": {
@@ -18,7 +18,8 @@
     "lint": "oxlint --deny-warnings src tests scripts bin",
     "lint:fix": "oxlint --fix --deny-warnings src tests scripts bin",
     "format:check": "oxfmt --check .",
-    "test:soak": "bun tests/soak.tsx",
+    "test:rollover": "bun --no-env-file tests/rollover.ts",
+    "test:soak": "bun --no-env-file tests/soak.ts",
     "install:local": "bun --no-env-file scripts/link-local.ts",
     "build": "bun --no-env-file scripts/build.ts",
     "test:standalone": "bun --no-env-file tests/standalone.ts",
@@ -26,17 +27,14 @@
     "test:npm": "bun --no-env-file tests/npm-install.ts"
   },
   "devDependencies": {
-    "@opentui/core": "^0.6.6",
-    "@opentui/react": "^0.6.6",
     "@types/bun": "^1.4.3",
-    "@types/react": "^19.3.0",
     "@xterm/addon-fit": "^0.11.0",
-    "@xterm/headless": "^6.0.0",
-    "@xterm/xterm": "^6.0.0",
+    "@xterm/headless": "6.0.0",
+    "@xterm/xterm": "6.0.0",
     "oxfmt": "^0.73.0",
     "oxlint": "^1.88.0",
-    "react": "^19.3.1",
     "toml-eslint-parser": "^1.0.3",
+    "tui": "0.5.0",
     "typescript": "^7.0.2"
   },
   "license": "MIT",

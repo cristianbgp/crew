@@ -8,13 +8,6 @@ import { javascriptNotices } from "./licenses";
 export async function buildBinary(target: PlatformId, outputDirectory: string) {
   const platform = platforms.find((p) => p.id === target);
   if (!platform) throw new Error(`Unsupported target: ${target}`);
-  try {
-    import.meta.resolve(`@opentui/core-${platform.id}`);
-  } catch {
-    throw new Error(
-      `Missing OpenTUI native dependency for ${target}. Install target dependencies with bun install --os="*" --cpu="*" before building.`,
-    );
-  }
   const directory = resolve(outputDirectory, target);
   await mkdir(directory, { recursive: true });
   const binary = join(directory, "crew");
@@ -28,7 +21,6 @@ export async function buildBinary(target: PlatformId, outputDirectory: string) {
       __CREW_STANDALONE__: "true",
       "process.platform": JSON.stringify(platform.os),
       "process.arch": JSON.stringify(platform.cpu),
-      "process.env.OPENTUI_LIBC": JSON.stringify("glibc"),
     },
     compile: {
       target: platform.target,
