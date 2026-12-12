@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.3.0 — Unreleased
+## 0.3.0 — 2026-12-12
 
 ### TUI SDK migration
+
+[npm package](https://www.npmjs.com/package/@cristianbgp/crew/v/0.3.0) · [Verified builds for macOS and Linux](https://github.com/cristianbgp/crew/actions/runs/49036940841)
 
 - Render the workspace with TUI SDK and maintain one xterm.js terminal per service. Existing `crew.toml` files and workspace preferences remain compatible.
 - Use **F7** for fullscreen, resize the sidebar with the mouse or keyboard, and reopen recent navigation actions in Commands.
